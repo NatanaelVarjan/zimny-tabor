@@ -1039,5 +1039,17 @@ function boot(d){
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }
 </script>
+<script>
+/* nová verzia sa načíta sama: porovná sa s version.txt, postup sa pred obnovením uloží (pagehide) */
+(()=>{const V='e1033a7f4e';let busy=false;
+async function check(){if(busy||!navigator.onLine)return;busy=true;try{
+  const n=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
+  if(/^[0-9a-f]{10}$/.test(n)&&n!==V){let was='';try{was=sessionStorage.getItem('zt-upd')}catch(e){}
+    if(was!==n){const h=await(await fetch(location.pathname+location.search,{cache:'reload'})).text();
+      if(h.includes("const V='"+n+"'")){try{sessionStorage.setItem('zt-upd',n)}catch(e){}
+        document.getElementById('lt').textContent='Načítavam novú verziu…';document.getElementById('load').hidden=false;location.reload()}}}
+  }catch(e){}busy=false}
+check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
+</script>
 </body>
 </html>
