@@ -459,12 +459,12 @@ function pad(w,d,x,z){const k=canvasTex(256,256*d/w),m=new T.Mesh(new T.PlaneGeo
 const fmt=n=>{n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mil.':n>=1e5?Math.floor(n/1000)+' tis.':n>=1e4?Math.floor(n/1000)+' '+String(n%1000).padStart(3,'0'):String(n)};
 function drawPad(p){
   const{x,c}=p.tex,W=c.width,h=c.height,f=p.cost?p.paid/p.cost:0;x.clearRect(0,0,W,h);
-  x.fillStyle='#17304a40';x.beginPath();x.roundRect(6,6,W-12,h-12,34);x.fill();
+  x.fillStyle='#17304a73';x.beginPath();x.roundRect(6,6,W-12,h-12,34);x.fill();
   x.save();x.clip();x.fillStyle='#2fae5b';x.fillRect(0,h*(1-f),W,h*f);x.restore();
   x.strokeStyle='#fff';x.lineWidth=10;x.setLineDash([26,16]);x.beginPath();x.roundRect(9,9,W-18,h-18,32);x.stroke();x.setLineDash([]);
-  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#17304a';const L=p.label.split('|');
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.strokeStyle='#17304a';x.lineWidth=8;x.lineJoin='round';const L=p.label.split('|');
   let s=46;x.font=`800 ${s}px ${FONT}`;const mw=Math.max(...L.map(t=>x.measureText(t).width));if(mw>W-44)s*=(W-44)/mw;x.font=`800 ${s}px ${FONT}`;
-  L.forEach((t,i)=>x.fillText(t,W/2,h*.36+(i-(L.length-1)/2)*s*.95));
+  for(const k of['strokeText','fillText'])L.forEach((t,i)=>x[k](t,W/2,h*.36+(i-(L.length-1)/2)*s*.95));
   x.fillStyle='#fff';x.strokeStyle='#17304a';x.lineWidth=9;x.lineJoin='round';x.font=`800 64px ${FONT}`;const t=p.cost?fmt(Math.ceil(p.cost-p.paid))+' '+U:'›››';if(p.cost>9999)x.font=`800 52px ${FONT}`;x.strokeText(t,W/2,h*.76);x.fillText(t,W/2,h*.76);p.tex.t.needsUpdate=true;
 }
 function drawZone(z){const{x,c}=z.tex,w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle='#ff6a2b33';x.strokeStyle='#ff6a2b';x.lineWidth=11;x.beginPath();x.roundRect(9,9,w-18,h-18,40);x.fill();x.stroke();icon(x,z.k,w/2,h/2,3.2);z.tex.t.needsUpdate=true}
@@ -1041,7 +1041,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.clau
 </script>
 <script>
 /* nová verzia sa načíta sama: porovná sa s version.txt, postup sa pred obnovením uloží (pagehide) */
-(()=>{const V='e1033a7f4e';let busy=false;
+(()=>{const V='885e5a44ba';let busy=false;
 async function check(){if(busy||!navigator.onLine)return;busy=true;try{
   const n=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(/^[0-9a-f]{10}$/.test(n)&&n!==V){let was='';try{was=sessionStorage.getItem('zt-upd')}catch(e){}
