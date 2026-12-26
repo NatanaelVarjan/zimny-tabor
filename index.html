@@ -1305,9 +1305,11 @@ function bossOn(list){const P=player;if(BO.re>0){if((BO.re-=1/60)<=0)BO.hp=BO.ma
 /* pomocníci: sami zbierajú a nosia peniaze */
 const mateM=()=>add(w===1?[[cyl(.55,.35,.35,16),'#ffd23f',0,0,0,0,0,0,[.8,1,1.4]],[ball(.3,12),'#8a5a34',0,.5],[ball(.22,10),'#f0cfa0',0,.48,.14],[ball(.04,6),'#17304a',-.08,.54,.35],[ball(.04,6),'#17304a',.08,.54,.35]]:w===2?[[ball(.55,16),'#ff5a96',0,1.6,0,0,0,0,[1,1.15,1]],[ball(.12,8),'#fff',-.2,1.85,.4],[cyl(.015,.015,.8,5),'#fff',0,.75],[cyl(.24,.18,.3,12),'#e0a050',0,.3]]:[[sbox(.6,.5,.5),'#e4e8ff',0,.4],[sbox(.44,.18,.06),'#17304a',0,.45,.26],[ball(.05,6),'#7affea',-.1,.45,.3],[ball(.05,6),'#7affea',.1,.45,.3],[cyl(.02,.02,.3,5),'#8a94c8',0,.8],[ball(.07,8),'#ff5a96',0,.98],[cone(.2,.35,10),'#ffb03c',0,0,0,Math.PI]]);
 function mateStep(dt){while(mates.length<lvl('zh'))mates.push({m:mateM(),x:OX+R(-4,4),z:70,n:0,v:0,dir:0,val:0});
- for(const h of mates){const v=5+lvl('zh')*.5;if(h.n>=5||h.home){h.home=true;if(walk(h,OX+1.5,71.4,v,dt)||dist(h,{x:OX+1.5,z:71.4})<.8){if(h.val){earn(Math.round(h.val));toss('bill',{x:h.x,y:1,z:h.z},()=>({x:SELL.x,y:.5,z:SELL.z}))}h.n=h.val=0;h.home=false}continue}
+ for(const h of mates){const v=5+lvl('zh')*.5;if(h.n>=5||h.home){h.home=true;if(walk(h,OX+1.5,71.4,v,dt)||dist(h,{x:OX+1.5,z:71.4})<.8){if(h.val){earn(Math.round(h.val));toss('bill',{x:h.x,y:1,z:h.z},()=>({x:SELL.x,y:.5,z:SELL.z}))}for(const k of h.ks||[])toss(k,{x:h.x,y:1,z:h.z},()=>({x:SELL.x,y:.5,z:SELL.z}));h.ks=[];h.n=h.val=0;h.home=false}continue}
+  if(w===3){h.dr=false;if(!h.o||h.o.re>0||(h.tt-=dt)<0){const L=rk.filter(o=>!(o.re>0)&&o.g>.6&&o.g0<=opened()&&!mates.some(q=>q!==h&&q.o===o));h.o=L.length?L[Math.floor(R(0,L.length))]:null;h.tt=18;h.ht=0;if(!h.o){h.home=h.n>0;continue}}
+   const o=h.o;if(dist(h,o)>o.r+1.7)walk(h,o.x,o.z,v,dt);else{h.v=0;h.dr=true;face(h,o);h.ht+=dt;if(!calm&&(h.sp=(h.sp||0)-dt)<0){h.sp=.3;burst(o.x,.6,o.z,'#b8a0e8',3,3)}if(h.ht>1.6){h.dr=false;const ks=['i1','i1',['i1','i3','i4'][o.g0]];for(const k of ks){h.val+=worth(k)*.7;h.n++;(h.ks=h.ks||[]).push(k)}o.re=R(5,9);h.o=null;burst(o.x,.6,o.z,'#b8a0e8',14,5)}}continue}
   if(!h.o||h.o.re>0||(h.tt-=dt)<0){const L=it.filter(o=>!(o.re>0)&&o.life===undefined&&!o.gold&&!o.map&&o.z>GZ[1]-(has('zg2')?30:0)&&(!o.c||o.c.on1)&&reg(o.z)<=(w===2?3:opened())&&!mates.some(q=>q!==h&&q.o===o));h.o=L.length?L[Math.floor(R(0,L.length))]:null;h.tt=16;if(!h.o){h.home=h.n>0;continue}}
-  if(walk(h,h.o.x,h.o.z,v,dt)||dist(h,h.o)<.6){h.val+=worth(h.o.k)*.7;h.o.re=R(10,17);h.o=null;h.n++}}}
+  if(walk(h,h.o.x,h.o.z,v,dt)||dist(h,h.o)<.6){h.val+=worth(h.o.k)*.7;(h.ks=h.ks||[]).push(h.o.k);h.o.re=R(10,17);h.o=null;h.n++}}}
 /* ---------- 1: MORE ---------- */
 let palms=[],rocks=[],rings=[],holes=[],clams=[],jelly=[],ret=null,uG=null;const DX0=500,DR=15;
 const seaSpot=(o,r=o.g0||0)=>{const hi=[64,GZ[0]-3,GZ[1]-3,GZ[2]-3][r],lo=[GZ[0]+3,GZ[1]+3,GZ[2]+3,-76][r];for(let q=0;q<40;q++){o.x=OX+R(-31,31);o.z=R(lo,hi);if([...lands,...rocks].every(s=>Math.hypot(s.x-o.x,s.z-o.z)>s.r+(o.far||1.6)))break}return o};
@@ -1541,7 +1543,7 @@ function draw1(dt,t){const P=player,D1=(o,r=30)=>Math.abs(o.x-P.x)<26&&o.z-P.z<1
  if(w===3){const ok=(sv.parts||[]).filter(Boolean).length>=3,p=pads.find(p=>p.id==='zg3');if(p)p.hid=!ok;PLAN.forEach((p,i)=>{p.tex.m.visible=i<=opened();p.big.rotation.y=t*.06})}
  for(const g of gateG)g.visible=!has('zg'+(g.userData.k+1));
  if(w===1&&!calm){wat.material.map.offset.x=Math.sin(t*.25)*.05;wat.material.map.offset.y=t*.012}
- for(const h of mates){h.m.position.set(h.x,w===1?-.08+bob(h.z):w===2?.5+bob(h.x)*2:.5+bob(h.x),h.z);let d=h.dir-h.m.rotation.y;h.m.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*8)}
+ for(const h of mates){(h.ks||[]).forEach((k,j)=>put(k,h.x+(w===2?0:-Math.sin(h.dir)*(w===1?.5:.1)),h.m.position.y+(w===1?.55:w===2?.5:1.1)+j*.24,h.z-(w===2?0:Math.cos(h.dir)*(w===1?.5:.1)),h.dir,.8));if(h.dr&&h.o)for(const q of[.3,.62])put('zshot',h.x+(h.o.x-h.x)*q,.75,h.z+(h.o.z-h.z)*q,Math.atan2(h.o.x-h.x,h.o.z-h.z),.75+Math.sin(t*30)*.12);h.m.position.set(h.x,w===1?-.08+bob(h.z):w===2?.5+bob(h.x)*2:.5+bob(h.x),h.z);let d=h.dir-h.m.rotation.y;h.m.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*8)}
  for(const o of it){if(o.re>0||!D1(o)||o.c&&(o.c.s<.5||!o.c.on1))continue;put(o.gold?'zgold':o.map?'zmap':o.k,o.x,(w===1?.05:.42)+bob(o.x),o.z,t*(w===1?.4:1.4)+o.x,(o.life<3&&Math.sin(t*16)>0?.6:1.35))}
  for(const s of shots)put('zshot',s.x,.6,s.z,Math.atan2(s.vx,s.vz));for(const s of eb)put('zbad',s.x,.6,s.z,t*5);
  if(veh){const ft=mode==='foot';veh.visible=mode!=='dive'&&mode!=='planet'&&!(ft&&!land.home&&look);let x=P.x,z=P.z,y=P.y,r=P.dir;if(ft){if(land.home){x=OX;z=BZ-1.8;r=Math.PI;y=.1}else{const dx=P.x-land.x,dz=P.z-land.z,d=Math.hypot(dx,dz)||1;veh.userData.a??=Math.atan2(dx,dz);x=land.x+Math.sin(veh.userData.a)*(land.r+1.5);z=land.z+Math.cos(veh.userData.a)*(land.r+1.5);y=.1;r=veh.userData.a+H}}else veh.userData.a=undefined;
@@ -2151,7 +2153,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.clau
 </script>
 <script>
 /* nová verzia sa načíta sama: porovná sa s version.txt, postup sa pred obnovením uloží (pagehide) */
-(()=>{const V='6043999ceb';let busy=false;
+(()=>{const V='463435bc4e';let busy=false;
 async function check(){if(busy||!navigator.onLine)return;busy=true;try{
   const n=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(/^[0-9a-f]{10}$/.test(n)&&n!==V){let was='';try{was=sessionStorage.getItem('zt-upd')}catch(e){}
